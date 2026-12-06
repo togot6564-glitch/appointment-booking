@@ -1,1 +1,86 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking Appointment</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
+.container{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h2{color:#1a73e8;margin-bottom:20px;text-align:center}
+.form-group{margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px;color:#333}
+input,select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px}
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.slot-btn{padding:10px;border:2px solid #1a73e8;border-radius:8px;background:#fff;color:#1a73e8;font-size:14px;cursor:pointer}
+.slot-btn.selected{background:#1a73e8;color:#fff}
+.btn-submit{width:100%;padding:14px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px}
+.btn-submit:disabled{background:#ccc}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📅 Booking Appointment</h2>
+<div class="form-group">
+<label>Nama Lengkap</label>
+<input type="text" id="customerName" placeholder="Masukkan nama">
+</div>
+<div class="form-group">
+<label>No. WhatsApp</label>
+<input type="tel" id="customerPhone" placeholder="08xxxxxxxxxx">
+</div>
+<div class="form-group">
+<label>Pilih Layanan</label>
+<select id="serviceSelect">
+<option value="">-- Pilih Layanan --</option>
+<option value="Rental Harian">Rental Harian - Rp 350.000</option>
+<option value="Rental Mingguan">Rental Mingguan - Rp 2.000.000</option>
+</select>
+</div>
+<div class="form-group">
+<label>Pilih Tanggal</label>
+<input type="date" id="bookingDate">
+</div>
+<div class="form-group">
+<label>Pilih Waktu</label>
+<div class="slot-grid" id="slotGrid"></div>
+</div>
+<button class="btn-submit" id="submitBtn" disabled>Konfirmasi Booking</button>
+</div>
+<script>
+const allSlots=["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"];
+let selectedSlot=null;
+const slotGrid=document.getElementById('slotGrid');
+const submitBtn=document.getElementById('submitBtn');
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('bookingDate').min=today;
+allSlots.forEach(slot=>{
+const btn=document.createElement('button');
+btn.className='slot-btn';
+btn.textContent=slot;
+btn.addEventListener('click',()=>{
+document.querySelectorAll('.slot-btn').forEach(b=>b.classList.remove('selected'));
+btn.classList.add('selected');
+selectedSlot=slot;
+checkForm();
+});
+slotGrid.appendChild(btn);
+});
+function checkForm(){
+const n=document.getElementById('customerName').value;
+const p=document.getElementById('customerPhone').value;
+const s=document.getElementById('serviceSelect').value;
+const d=document.getElementById('bookingDate').value;
+submitBtn.disabled=!(n&&p&&s&&d&&selectedSlot);
+}
+['customerName','customerPhone','serviceSelect','bookingDate'].forEach(id=>{
+document.getElementById(id).addEventListener('input',checkForm);
+});
+submitBtn.addEventListener('click',()=>{
+alert('Booking '+selectedSlot+' untuk '+document.getElementById('customerName').value+' berhasil!');
+});
+</script>
+</body>
+</html>
