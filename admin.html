@@ -1,1 +1,41 @@
-
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Daftar Booking</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
+.container{max-width:480px;margin:0 auto}
+h2{color:#1a73e8;margin-bottom:16px}
+.booking-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:4px solid #1a73e8}
+.booking-card .name{font-weight:700;font-size:16px}
+.booking-card .detail{color:#666;font-size:14px;margin-top:4px}
+.status-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px;background:#e6f4ea;color:#1e7e34}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📋 Daftar Booking</h2>
+<div id="bookingList"><p style="text-align:center;color:#999">Memuat...</p></div>
+</div>
+<script>
+const bookingList=document.getElementById('bookingList');
+const sampleBookings=[
+{name:'Budi Santoso',phone:'08123456789',service:'Rental Harian',date:'2026-12-10',time:'09:00',status:'confirmed'},
+{name:'Siti Aminah',phone:'08198765432',service:'Rental Mingguan',date:'2026-12-12',time:'10:00',status:'confirmed'}
+];
+function renderBookings(){
+bookingList.innerHTML='';
+sampleBookings.forEach(b=>{
+const card=document.createElement('div');
+card.className='booking-card';
+card.innerHTML=`<div class="name">${b.name}</div><div class="detail">📞 ${b.phone}</div><div class="detail">🚗 ${b.service}</div><div class="detail">📅 ${b.date} | ⏰ ${b.time}</div><span class="status-badge">${b.status.toUpperCase()}</span>`;
+bookingList.appendChild(card);
+});
+}
+renderBookings();
+</script>
+</body>
+</html>
