@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin - Daftar Booking</title>
+<title>Admin - Booking List</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
@@ -17,14 +17,14 @@ h2{color:#1a73e8;margin-bottom:16px}
 </head>
 <body>
 <div class="container">
-<h2>📋 Daftar Booking</h2>
-<div id="bookingList"><p style="text-align:center;color:#999">Memuat...</p></div>
+<h2>📋 Booking List</h2>
+<div id="bookingList"><p style="text-align:center;color:#999">Loading...</p></div>
 </div>
 <script>
 const bookingList=document.getElementById('bookingList');
 const sampleBookings=[
-{name:'Budi Santoso',phone:'08123456789',service:'Rental Harian',date:'2026-12-10',time:'09:00',status:'confirmed'},
-{name:'Siti Aminah',phone:'08198765432',service:'Rental Mingguan',date:'2026-12-12',time:'10:00',status:'confirmed'}
+{name:'John Smith',phone:'+1234567890',service:'Daily Rental',date:'2026-12-10',time:'09:00',status:'confirmed'},
+{name:'Sarah Johnson',phone:'+9876543210',service:'Weekly Rental',date:'2026-12-12',time:'10:00',status:'confirmed'}
 ];
 function renderBookings(){
 bookingList.innerHTML='';
