@@ -1,1 +1,183 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking Appointment</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
+.container{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h2{color:#1a73e8;margin-bottom:20px;text-align:center}
+.form-group{margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px;color:#333}
+input,select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px}
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.slot-btn{padding:10px;border:2px solid #1a73e8;border-radius:8px;background:#fff;color:#1a73e8;font-size:14px;cursor:pointer}
+.slot-btn.selected{background:#1a73e8;color:#fff}
+.slot-btn.disabled{border-color:#ccc;color:#ccc;cursor:not-allowed;background:#f5f5f5}
+.btn-submit{width:100%;padding:14px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px}
+.btn-submit:disabled{background:#ccc}
+.success-msg{display:none;background:#e6f4ea;color:#1e7e34;padding:16px;border-radius:8px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>📅 Booking Appointment</h2>
+<div class="form-group">
+<label>Full Name</label>
+<input type="text" id="customerName" placeholder="Enter your name">
+</div>
+<div class="form-group">
+<label>WhatsApp Number</label>
+<input type="tel" id="customerPhone" placeholder="+1 234 567 8900">
+</div>
+<div class="form-group">
+<label>Select Service</label>
+<select id="serviceSelect">
+<option value="">-- Select a Service --</option>
+<option value="Daily Rental">Daily Rental - $25</option>
+<option value="Weekly Rental">Weekly Rental - $150</option>
+<option value="Airport Transfer">Airport Transfer - $15</option>
+</select>
+</div>
+<div class="form-group">
+<label>Select Date</label>
+<input type="date" id="bookingDate">
+</div>
+<div class="form-group">
+<label>Select Time</label>
+<div class="slot-grid" id="slotGrid"></div>
+</div>
+<button class="btn-submit" id="submitBtn" disabled>Confirm Booking</button>
+<div class="success-msg" id="successMsg">✅ Booking confirmed! We will contact you via WhatsApp.</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDVCyBl-CJmRH7o7XsbYeIgFL0Kie6w-CY",
+  authDomain: "appointment-booking-e9e6f.firebaseapp.com",
+  projectId: "appointment-booking-e9e6f",
+  storageBucket: "appointment-booking-e9e6f.firebasestorage.app",
+  messagingSenderId: "974417346601",
+  appId: "1:974417346601:web:659061142773df49d25c38"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const allSlots = ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"];
+let selectedSlot = null;
+const slotGrid = document.getElementById('slotGrid');
+const submitBtn = document.getElementById('submitBtn');
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('bookingDate').min = today;
+
+function renderSlots(bookedSlots = []) {
+  slotGrid.innerHTML = '';
+  allSlots.forEach(slot => {
+    const btn = document.createElement('button');
+    btn.className = 'slot-btn';
+    btn.textContent = slot;
+    if (bookedSlots.includes(slot)) {
+      btn.classList.add('disabled');
+      btn.disabled = true;
+    } else {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedSlot = slot;
+        checkForm();
+      });
+    }
+    slotGrid.appendChild(btn);
+  });
+}
+
+function checkForm() {
+  const n = document.getElementById('customerName').value;
+  const p = document.getElementById('customerPhone').value;
+  const s = document.getElementById('serviceSelect').value;
+  const d = document.getElementById('bookingDate').value;
+  submitBtn.disabled = !(n && p && s && d && selectedSlot);
+}
+
+['customerName','customerPhone','serviceSelect','bookingDate'].forEach(id => {
+  document.getElementById(id).addEventListener('input', checkForm);
+});
+
+document.getElementById('serviceSelect').addEventListener('change', () => {
+  const date = document.getElementById('bookingDate').value;
+  const service = document.getElementById('serviceSelect').value;
+  selectedSlot = null;
+  if (date && service) {
+    getBookedSlots(date, service).then(slots => renderSlots(slots));
+  } else {
+    renderSlots();
+  }
+  checkForm();
+});
+
+document.getElementById('bookingDate').addEventListener('change', async (e) => {
+  const date = e.target.value;
+  const service = document.getElementById('serviceSelect').value;
+  selectedSlot = null;
+  if (date && service) {
+    const bookedSlots = await getBookedSlots(date, service);
+    renderSlots(bookedSlots);
+  } else {
+    renderSlots();
+  }
+  checkForm();
+});
+
+async function getBookedSlots(date, service) {
+  const q = query(
+    collection(db, 'appointments'),
+    where('date', '==', date),
+    where('service', '==', service)
+  );
+  const snapshot = await getDocs(q);
+  return snapshot.docs.map(doc => doc.data().timeSlot);
+}
+
+submitBtn.addEventListener('click', async () => {
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Processing...';
+  try {
+    await addDoc(collection(db, 'appointments'), {
+      customerName: document.getElementById('customerName').value,
+      customerPhone: document.getElementById('customerPhone').value,
+      service: document.getElementById('serviceSelect').value,
+      date: document.getElementById('bookingDate').value,
+      timeSlot: selectedSlot,
+      status: 'confirmed',
+      createdAt: new Date().toISOString()
+    });
+    document.getElementById('successMsg').style.display = 'block';
+    submitBtn.textContent = '✅ Booking Confirmed!';
+    sendWhatsApp();
+  } catch (error) {
+    alert('Failed: ' + error.message);
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'Confirm Booking';
+  }
+});
+
+function sendWhatsApp() {
+  const phone = document.getElementById('customerPhone').value;
+  const name = document.getElementById('customerName').value;
+  const service = document.getElementById('serviceSelect').value;
+  const date = document.getElementById('bookingDate').value;
+  const msg = `Hello ${name}, your ${service} booking on ${date} at ${selectedSlot} is confirmed. Thank you!`;
+  window.open(`https://wa.me/${phone.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(msg)}`);
+}
+
+renderSlots();
+</script>
+</body>
+</html>
