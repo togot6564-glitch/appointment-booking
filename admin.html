@@ -20,22 +20,47 @@ h2{color:#1a73e8;margin-bottom:16px}
 <h2>📋 Booking List</h2>
 <div id="bookingList"><p style="text-align:center;color:#999">Loading...</p></div>
 </div>
-<script>
-const bookingList=document.getElementById('bookingList');
-const sampleBookings=[
-{name:'John Smith',phone:'+1234567890',service:'Daily Rental',date:'2026-12-10',time:'09:00',status:'confirmed'},
-{name:'Sarah Johnson',phone:'+9876543210',service:'Weekly Rental',date:'2026-12-12',time:'10:00',status:'confirmed'}
-];
-function renderBookings(){
-bookingList.innerHTML='';
-sampleBookings.forEach(b=>{
-const card=document.createElement('div');
-card.className='booking-card';
-card.innerHTML=`<div class="name">${b.name}</div><div class="detail">📞 ${b.phone}</div><div class="detail">🚗 ${b.service}</div><div class="detail">📅 ${b.date} | ⏰ ${b.time}</div><span class="status-badge">${b.status.toUpperCase()}</span>`;
-bookingList.appendChild(card);
-});
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDVCyBl-CJmRH7o7XsbYeIgFL0Kie6w-CY",
+  authDomain: "appointment-booking-e9e6f.firebaseapp.com",
+  projectId: "appointment-booking-e9e6f",
+  storageBucket: "appointment-booking-e9e6f.firebasestorage.app",
+  messagingSenderId: "974417346601",
+  appId: "1:974417346601:web:659061142773df49d25c38"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const bookingList = document.getElementById('bookingList');
+
+async function loadBookings() {
+  try {
+    const q = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+      bookingList.innerHTML = '<p style="text-align:center;color:#999">No bookings yet.</p>';
+      return;
+    }
+    bookingList.innerHTML = '';
+    snapshot.forEach(doc => {
+      const d = doc.data();
+      const card = document.createElement('div');
+      card.className = 'booking-card';
+      card.innerHTML = `<div class="name">${d.customerName}</div><div class="detail">📞 ${d.customerPhone}</div><div class="detail">🚗 ${d.service}</div><div class="detail">📅 ${d.date} | ⏰ ${d.timeSlot}</div><span class="status-badge">${d.status.toUpperCase()}</span>`;
+      bookingList.appendChild(card);
+    });
+  } catch (error) {
+    bookingList.innerHTML = '<p style="color:red;text-align:center">Error: ' + error.message + '</p>';
+  }
 }
-renderBookings();
+
+loadBookings();
 </script>
 </body>
 </html>
