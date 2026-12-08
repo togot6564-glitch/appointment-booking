@@ -3,16 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin - Booking List</title>
+<title>Admin - Booking Dashboard</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
 .container{max-width:480px;margin:0 auto}
 h2{color:#1a73e8;margin-bottom:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);text-align:center}
+.stat-card .number{font-size:28px;font-weight:700;color:#1a73e8}
+.stat-card .label{font-size:12px;color:#666;margin-top:4px}
+.stat-card.total{border-left:4px solid #1a73e8}
+.stat-card.confirmed{border-left:4px solid #1e7e34}
+.stat-card.pending{border-left:4px solid #f9a825}
+.stat-card.cancelled{border-left:4px solid #d32f2f}
+.stat-card.confirmed .number{color:#1e7e34}
+.stat-card.pending .number{color:#f9a825}
+.stat-card.cancelled .number{color:#d32f2f}
 .booking-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:4px solid #1a73e8}
 .booking-card .name{font-weight:700;font-size:16px}
 .booking-card .detail{color:#666;font-size:14px;margin-top:4px}
-.status-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px;background:#e6f4ea;color:#1e7e34}
+.status-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px}
+.status-confirmed{background:#e6f4ea;color:#1e7e34}
+.status-pending{background:#fef7e0;color:#b06000}
+.status-cancelled{background:#fce8e6;color:#d32f2f}
 .card-actions{display:flex;gap:8px;margin-top:12px}
 .btn-edit,.btn-delete{flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
 .btn-edit{background:#1a73e8;color:#fff}
@@ -52,9 +66,29 @@ h2{color:#1a73e8;margin-bottom:16px}
 
 <div id="adminSection" class="container" style="display:none">
 <div class="header">
-<h2>📋 Booking List</h2>
+<h2>📋 Dashboard</h2>
 <button class="btn-logout" id="logoutBtn">Logout</button>
 </div>
+
+<div class="stats-grid">
+<div class="stat-card total">
+<div class="number" id="statTotal">0</div>
+<div class="label">Total Bookings</div>
+</div>
+<div class="stat-card confirmed">
+<div class="number" id="statConfirmed">0</div>
+<div class="label">Confirmed</div>
+</div>
+<div class="stat-card pending">
+<div class="number" id="statPending">0</div>
+<div class="label">Pending</div>
+</div>
+<div class="stat-card cancelled">
+<div class="number" id="statCancelled">0</div>
+<div class="label">Cancelled</div>
+</div>
+</div>
+
 <div id="bookingList"><p style="text-align:center;color:#999">Loading...</p></div>
 </div>
 
@@ -161,31 +195,56 @@ async function loadBookings() {
   try {
     const q = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
+    let total = 0, confirmed = 0, pending = 0, cancelled = 0;
+    
     if (snapshot.empty) {
       bookingList.innerHTML = '<p style="text-align:center;color:#999">No bookings yet.</p>';
+      updateStats(0, 0, 0, 0);
       return;
     }
-    bookingList.innerHTML = '';
+    
+    const bookings = [];
     snapshot.forEach(docSnap => {
       const d = docSnap.data();
-      const card = document.createElement('div');
-      card.className = 'booking-card';
-      card.innerHTML = `
-        <div class="name">${d.customerName}</div>
-        <div class="detail">📞 ${d.customerPhone}</div>
-        <div class="detail">🚗 ${d.service}</div>
-        <div class="detail">📅 ${d.date} | ⏰ ${d.timeSlot}</div>
-        <span class="status-badge">${d.status.toUpperCase()}</span>
-        <div class="card-actions">
-          <button class="btn-edit" data-id="${docSnap.id}">✏️ Edit</button>
-          <button class="btn-delete" data-id="${docSnap.id}">🗑️ Delete</button>
-        </div>`;
-      bookingList.appendChild(card);
+      total++;
+      if (d.status === 'confirmed') confirmed++;
+      else if (d.status === 'pending') pending++;
+      else if (d.status === 'cancelled') cancelled++;
+      bookings.push({ id: docSnap.id, ...d });
     });
-    attachCardEvents();
+    
+    updateStats(total, confirmed, pending, cancelled);
+    renderBookings(bookings);
   } catch (error) {
     bookingList.innerHTML = '<p style="color:red;text-align:center">Error: ' + error.message + '</p>';
   }
+}
+
+function updateStats(total, confirmed, pending, cancelled) {
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statConfirmed').textContent = confirmed;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statCancelled').textContent = cancelled;
+}
+
+function renderBookings(bookings) {
+  bookingList.innerHTML = '';
+  bookings.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'booking-card';
+    card.innerHTML = `
+      <div class="name">${d.customerName}</div>
+      <div class="detail">📞 ${d.customerPhone}</div>
+      <div class="detail">🚗 ${d.service}</div>
+      <div class="detail">📅 ${d.date} | ⏰ ${d.timeSlot}</div>
+      <span class="status-badge status-${d.status}">${d.status.toUpperCase()}</span>
+      <div class="card-actions">
+        <button class="btn-edit" data-id="${d.id}">✏️ Edit</button>
+        <button class="btn-delete" data-id="${d.id}">🗑️ Delete</button>
+      </div>`;
+    bookingList.appendChild(card);
+  });
+  attachCardEvents();
 }
 
 function attachCardEvents() {
