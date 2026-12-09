@@ -26,6 +26,8 @@ h2{color:#1a73e8;margin-bottom:16px}
 .filter-row{display:flex;gap:8px}
 .filter-select{flex:1;padding:10px;border:2px solid #ddd;border-radius:8px;font-size:14px}
 .filter-select:focus{border-color:#1a73e8;outline:none}
+.btn-export{width:100%;padding:12px;background:#1e7e34;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-export:hover{background:#155724}
 .booking-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:4px solid #1a73e8}
 .booking-card .name{font-weight:700;font-size:16px}
 .booking-card .detail{color:#666;font-size:14px;margin-top:4px}
@@ -75,7 +77,7 @@ h2{color:#1a73e8;margin-bottom:16px}
 <div class="error" id="loginError"></div>
 <div class="success" id="loginSuccess"></div>
 <div class="forgot-link">
-<a href="#" id="forgotPasswordLink">Lupa Password? Klik di sini</a>
+<a href="#" id="forgotPasswordLink">Forgot Password? Click here</a>
 </div>
 </div>
 
@@ -120,6 +122,7 @@ h2{color:#1a73e8;margin-bottom:16px}
 <option value="Airport Transfer">Airport Transfer</option>
 </select>
 </div>
+<button class="btn-export" id="exportBtn">⬇️ Export to Excel (CSV)</button>
 </div>
 
 <div id="bookingList"><p style="text-align:center;color:#999">Loading...</p></div>
@@ -231,16 +234,15 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
   await signOut(auth);
 });
 
-// FITUR LUPA PASSWORD
 document.getElementById('forgotPasswordLink').addEventListener('click', async (e) => {
   e.preventDefault();
-  const email = prompt("Masukkan email admin Anda untuk menerima link reset password:");
+  const email = prompt("Enter your admin email to receive a reset link:");
   if (email) {
     try {
       await sendPasswordResetEmail(auth, email);
-      alert("✅ Email reset password berhasil dikirim! Silakan cek inbox email Anda (termasuk folder Spam).");
+      alert("✅ Password reset email sent! Please check your inbox (and spam folder).");
     } catch (error) {
-      alert("❌ Gagal mengirim email reset: " + error.message);
+      alert("❌ Failed to send reset email: " + error.message);
     }
   }
 });
@@ -293,6 +295,46 @@ function applyFilters() {
 searchInput.addEventListener('input', applyFilters);
 filterStatus.addEventListener('change', applyFilters);
 filterService.addEventListener('change', applyFilters);
+
+// FITUR EXPORT KE EXCEL (CSV)
+document.getElementById('exportBtn').addEventListener('click', () => {
+  if (allBookings.length === 0) {
+    alert('No data to export!');
+    return;
+  }
+  
+  const searchTerm = searchInput.value.toLowerCase();
+  const statusFilter = filterStatus.value;
+  const serviceFilter = filterService.value;
+  
+  const dataToExport = allBookings.filter(b => {
+    const matchName = b.customerName.toLowerCase().includes(searchTerm);
+    const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+    const matchService = serviceFilter === 'all' || b.service === serviceFilter;
+    return matchName && matchStatus && matchService;
+  });
+
+  if (dataToExport.length === 0) {
+    alert('No matching data to export!');
+    return;
+  }
+
+  let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+  csvContent += "ID,Customer Name,Phone,Service,Date,Time Slot,Status,Created At\n";
+
+  dataToExport.forEach(row => {
+    let rowString = `"${row.id}","${row.customerName}","${row.customerPhone}","${row.service}","${row.date}","${row.timeSlot}","${row.status}","${row.createdAt}"`;
+    csvContent += rowString + "\n";
+  });
+
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "bookings_export.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+});
 
 function renderBookings(bookings) {
   if (bookings.length === 0) {
