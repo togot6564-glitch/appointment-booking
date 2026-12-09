@@ -3,273 +3,377 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Appointment Booking System - Complete Source Code</title>
+<title>Admin - Booking Dashboard</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#1a1a2e;line-height:1.6}
-.container{max-width:1100px;margin:0 auto;padding:0 20px}
-
-/* Navbar */
-.navbar{background:#fff;padding:16px 0;box-shadow:0 2px 8px rgba(0,0,0,.05);position:sticky;top:0;z-index:100}
-.navbar .container{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:20px;font-weight:700;color:#1a73e8}
-.nav-links{display:flex;gap:24px;list-style:none}
-.nav-links a{text-decoration:none;color:#333;font-weight:500;font-size:15px}
-.nav-links a:hover{color:#1a73e8}
-.btn-nav{background:#1a73e8;color:#fff!important;padding:8px 20px;border-radius:6px}
-
-/* Hero */
-.hero{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;padding:80px 0 100px;text-align:center}
-.hero h1{font-size:42px;font-weight:800;margin-bottom:20px;line-height:1.2}
-.hero p{font-size:18px;margin-bottom:32px;opacity:.95;max-width:600px;margin-left:auto;margin-right:auto}
-.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.btn-primary{background:#fff;color:#667eea;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:16px;border:none;cursor:pointer}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.2)}
-.btn-secondary{background:transparent;color:#fff;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:700;font-size:16px;border:2px solid #fff}
-.btn-secondary:hover{background:#fff;color:#667eea}
-
-/* Features */
-.features{padding:80px 0;background:#fff}
-.section-title{text-align:center;font-size:32px;font-weight:800;margin-bottom:16px;color:#1a1a2e}
-.section-subtitle{text-align:center;color:#666;font-size:16px;margin-bottom:48px;max-width:600px;margin-left:auto;margin-right:auto}
-.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
-.feature-card{background:#f8f9fa;padding:32px;border-radius:12px;text-align:center;transition:transform .3s,box-shadow .3s}
-.feature-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
-.feature-icon{font-size:48px;margin-bottom:16px}
-.feature-card h3{font-size:20px;margin-bottom:12px;color:#1a1a2e}
-.feature-card p{color:#666;font-size:15px}
-
-/* Demo Preview */
-.demo{padding:80px 0;background:#f8f9fa}
-.demo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:40px}
-.demo-card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-.demo-card img{width:100%;height:200px;object-fit:cover;background:linear-gradient(135deg,#667eea,#764ba2)}
-.demo-card-content{padding:20px}
-.demo-card h4{font-size:18px;margin-bottom:8px}
-.demo-card p{color:#666;font-size:14px}
-
-/* Pricing */
-.pricing{padding:80px 0;background:#fff}
-.pricing-card{max-width:400px;margin:0 auto;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;border-radius:16px;padding:40px;text-align:center;box-shadow:0 8px 32px rgba(102,126,234,.3)}
-.pricing-card h3{font-size:24px;margin-bottom:8px}
-.price{font-size:56px;font-weight:800;margin:20px 0}
-.price span{font-size:18px;font-weight:400}
-.pricing-features{list-style:none;margin:24px 0;text-align:left}
-.pricing-features li{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.2);font-size:15px}
-.pricing-features li:before{content:"✓ ";font-weight:700}
-.btn-buy{background:#fff;color:#667eea;padding:14px 40px;border-radius:8px;text-decoration:none;font-weight:700;font-size:16px;display:inline-block;border:none;cursor:pointer}
-.btn-buy:hover{transform:translateY(-2px)}
-
-/* FAQ */
-.faq{padding:80px 0;background:#f8f9fa}
-.faq-item{background:#fff;border-radius:12px;padding:24px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.faq-item h4{font-size:18px;margin-bottom:12px;color:#1a1a2e}
-.faq-item p{color:#666;font-size:15px}
-
-/* CTA */
-.cta{padding:80px 0;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:#fff;text-align:center}
-.cta h2{font-size:32px;font-weight:800;margin-bottom:16px}
-.cta p{font-size:18px;margin-bottom:32px;opacity:.95}
-
-/* Footer */
-.footer{background:#1a1a2e;color:#fff;padding:40px 0;text-align:center}
-.footer p{opacity:.7;font-size:14px}
-.footer a{color:#fff;text-decoration:none}
-
-/* Responsive */
-@media(max-width:768px){
-.hero h1{font-size:28px}
-.hero p{font-size:16px}
-.section-title{font-size:24px}
-.nav-links{display:none}
-}
+body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
+.container{max-width:480px;margin:0 auto}
+h2{color:#1a73e8;margin-bottom:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.1);text-align:center}
+.stat-card .number{font-size:28px;font-weight:700;color:#1a73e8}
+.stat-card .label{font-size:12px;color:#666;margin-top:4px}
+.stat-card.total{border-left:4px solid #1a73e8}
+.stat-card.confirmed{border-left:4px solid #1e7e34}
+.stat-card.pending{border-left:4px solid #f9a825}
+.stat-card.cancelled{border-left:4px solid #d32f2f}
+.stat-card.confirmed .number{color:#1e7e34}
+.stat-card.pending .number{color:#f9a825}
+.stat-card.cancelled .number{color:#d32f2f}
+.search-filter{background:#fff;border-radius:10px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.search-input{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px;margin-bottom:12px}
+.search-input:focus{border-color:#1a73e8;outline:none}
+.filter-row{display:flex;gap:8px}
+.filter-select{flex:1;padding:10px;border:2px solid #ddd;border-radius:8px;font-size:14px}
+.filter-select:focus{border-color:#1a73e8;outline:none}
+.booking-card{background:#fff;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1);border-left:4px solid #1a73e8}
+.booking-card .name{font-weight:700;font-size:16px}
+.booking-card .detail{color:#666;font-size:14px;margin-top:4px}
+.status-badge{display:inline-block;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;margin-top:8px}
+.status-confirmed{background:#e6f4ea;color:#1e7e34}
+.status-pending{background:#fef7e0;color:#b06000}
+.status-cancelled{background:#fce8e6;color:#d32f2f}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.btn-edit,.btn-delete{flex:1;padding:8px;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-edit{background:#1a73e8;color:#fff}
+.btn-delete{background:#d32f2f;color:#fff}
+.login-container{max-width:400px;margin:100px auto;background:#fff;padding:32px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.login-container h2{text-align:center;margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;margin-bottom:6px;font-weight:600}
+.form-group input,.form-group select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px}
+.btn{width:100%;padding:14px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer}
+.error{color:#d32f2f;text-align:center;margin-top:12px;font-size:14px}
+.success{color:#1e7e34;text-align:center;margin-top:12px;font-size:14px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.btn-logout{padding:8px 16px;background:#d32f2f;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px}
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center}
+.modal{background:#fff;border-radius:12px;padding:24px;width:90%;max-width:420px;max-height:85vh;overflow-y:auto}
+.modal h3{color:#1a73e8;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;margin-top:20px}
+.btn-cancel{flex:1;padding:12px;background:#ccc;color:#333;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-save{flex:1;padding:12px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.no-results{text-align:center;color:#999;padding:32px}
+.forgot-link{text-align:center;margin-top:16px}
+.forgot-link a{color:#1a73e8;text-decoration:none;font-size:14px;font-weight:600}
+.forgot-link a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="navbar">
-<div class="container">
-<div class="logo">📅 BookingPro</div>
-<ul class="nav-links">
-<li><a href="#features">Features</a></li>
-<li><a href="#demo">Demo</a></li>
-<li><a href="#pricing">Pricing</a></li>
-<li><a href="#faq">FAQ</a></li>
-<li><a href="booking.html" class="btn-nav">Live Demo</a></li>
-</ul>
+<div id="loginSection" class="login-container">
+<h2>🔐 Admin Login</h2>
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="loginEmail" placeholder="admin@booking.com">
 </div>
-</nav>
+<div class="form-group">
+<label>Password</label>
+<input type="password" id="loginPassword" placeholder="Enter password">
+</div>
+<button class="btn" id="loginBtn">Login</button>
+<div class="error" id="loginError"></div>
+<div class="success" id="loginSuccess"></div>
+<div class="forgot-link">
+<a href="#" id="forgotPasswordLink">Lupa Password? Klik di sini</a>
+</div>
+</div>
 
-<!-- Hero -->
-<section class="hero">
-<div class="container">
-<h1>Build Your Booking Website in Minutes</h1>
-<p>Complete appointment booking system with admin dashboard, Firebase database, and WhatsApp notifications. No coding required to set up!</p>
-<div class="hero-buttons">
-<a href="booking.html" class="btn-primary">🎯 Try Live Demo</a>
-<a href="#pricing" class="btn-secondary">💰 Get Source Code</a>
+<div id="adminSection" class="container" style="display:none">
+<div class="header">
+<h2>📋 Dashboard</h2>
+<button class="btn-logout" id="logoutBtn">Logout</button>
 </div>
-</div>
-</section>
 
-<!-- Features -->
-<section class="features" id="features">
-<div class="container">
-<h2 class="section-title">Everything You Need</h2>
-<p class="section-subtitle">A complete booking solution with all the features modern businesses need</p>
-<div class="features-grid">
-<div class="feature-card">
-<div class="feature-icon">📝</div>
-<h3>Easy Booking Form</h3>
-<p>Beautiful, mobile-friendly form for customers to book appointments in seconds</p>
+<div class="stats-grid">
+<div class="stat-card total">
+<div class="number" id="statTotal">0</div>
+<div class="label">Total Bookings</div>
 </div>
-<div class="feature-card">
-<div class="feature-icon">🔐</div>
-<h3>Admin Login</h3>
-<p>Secure authentication system. Only you can access the admin dashboard</p>
+<div class="stat-card confirmed">
+<div class="number" id="statConfirmed">0</div>
+<div class="label">Confirmed</div>
 </div>
-<div class="feature-card">
-<div class="feature-icon">📊</div>
-<h3>Dashboard & Stats</h3>
-<p>Real-time statistics showing total, confirmed, pending, and cancelled bookings</p>
+<div class="stat-card pending">
+<div class="number" id="statPending">0</div>
+<div class="label">Pending</div>
 </div>
-<div class="feature-card">
-<div class="feature-icon">✏️</div>
-<h3>Full CRUD</h3>
-<p>Create, read, update, and delete bookings directly from the admin panel</p>
-</div>
-<div class="feature-card">
-<div class="feature-icon">🔍</div>
-<h3>Search & Filter</h3>
-<p>Find bookings by name, filter by status or service type instantly</p>
-</div>
-<div class="feature-card">
-<div class="feature-icon">📱</div>
-<h3>WhatsApp Integration</h3>
-<p>Auto-send booking confirmation to customers via WhatsApp</p>
-</div>
-<div class="feature-card">
-<div class="feature-icon">🔥</div>
-<h3>Firebase Backend</h3>
-<p>Free, scalable database and authentication. No server setup needed</p>
-</div>
-<div class="feature-card">
-<div class="feature-icon">🌍</div>
-<h3>Global Ready</h3>
-<p>English interface, works worldwide. Perfect for any service business</p>
-</div>
-<div class="feature-card">
-<div class="feature-icon">📱</div>
-<h3>Mobile Responsive</h3>
-<p>Looks perfect on phones, tablets, and desktops. Built mobile-first</p>
+<div class="stat-card cancelled">
+<div class="number" id="statCancelled">0</div>
+<div class="label">Cancelled</div>
 </div>
 </div>
-</div>
-</section>
 
-<!-- Demo Preview -->
-<section class="demo" id="demo">
-<div class="container">
-<h2 class="section-title">See It In Action</h2>
-<p class="section-subtitle">Three powerful pages included in the package</p>
-<div class="demo-grid">
-<div class="demo-card">
-<div style="height:200px;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px">📝</div>
-<div class="demo-card-content">
-<h4>Public Booking Page</h4>
-<p>Customers can select service, date, and time slot. Clean and intuitive design.</p>
+<div class="search-filter">
+<input type="text" class="search-input" id="searchInput" placeholder="🔍 Search by name...">
+<div class="filter-row">
+<select class="filter-select" id="filterStatus">
+<option value="all">All Status</option>
+<option value="confirmed">Confirmed</option>
+<option value="pending">Pending</option>
+<option value="cancelled">Cancelled</option>
+</select>
+<select class="filter-select" id="filterService">
+<option value="all">All Services</option>
+<option value="Daily Rental">Daily Rental</option>
+<option value="Weekly Rental">Weekly Rental</option>
+<option value="Airport Transfer">Airport Transfer</option>
+</select>
 </div>
 </div>
-<div class="demo-card">
-<div style="height:200px;background:linear-gradient(135deg,#f093fb,#f5576c);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px">🔐</div>
-<div class="demo-card-content">
-<h4>Secure Admin Login</h4>
-<p>Firebase Authentication protects your admin dashboard from unauthorized access.</p>
-</div>
-</div>
-<div class="demo-card">
-<div style="height:200px;background:linear-gradient(135deg,#4facfe,#00f2fe);display:flex;align-items:center;justify-content:center;color:#fff;font-size:48px">📊</div>
-<div class="demo-card-content">
-<h4>Admin Dashboard</h4>
-<p>Statistics, search, filter, edit, and delete bookings all in one place.</p>
-</div>
-</div>
-</div>
-</div>
-</section>
 
-<!-- Pricing -->
-<section class="pricing" id="pricing">
-<div class="container">
-<h2 class="section-title">Simple Pricing</h2>
-<p class="section-subtitle">One-time payment. Lifetime access. No subscriptions.</p>
-<div class="pricing-card">
-<h3>Complete Source Code</h3>
-<div class="price">$29<span>/one-time</span></div>
-<ul class="pricing-features">
-<li>Complete HTML/CSS/JS source code</li>
-<li>Firebase integration ready</li>
-<li>Admin dashboard with login</li>
-<li>Search & filter functionality</li>
-<li>WhatsApp notifications</li>
-<li>Mobile responsive design</li>
-<li>Step-by-step setup guide</li>
-<li>Lifetime free updates</li>
-<li>Email support</li>
-</ul>
-<a href="https://gumroad.com" class="btn-buy">Buy Now on Gumroad →</a>
+<div id="bookingList"><p style="text-align:center;color:#999">Loading...</p></div>
 </div>
-</div>
-</section>
 
-<!-- FAQ -->
-<section class="faq" id="faq">
-<div class="container">
-<h2 class="section-title">Frequently Asked Questions</h2>
-<div class="faq-item">
-<h4>Do I need coding experience?</h4>
-<p>No! Just follow the setup guide. You only need to copy-paste your Firebase config. No coding required.</p>
+<div class="modal-overlay" id="editModal">
+<div class="modal">
+<h3>✏️ Edit Booking</h3>
+<div class="form-group">
+<label>Full Name</label>
+<input type="text" id="editName">
 </div>
-<div class="faq-item">
-<h4>Is Firebase really free?</h4>
-<p>Yes! Firebase free tier includes 50K reads/day, 20K writes/day, and 1GB storage. Enough for most small businesses.</p>
+<div class="form-group">
+<label>WhatsApp Number</label>
+<input type="tel" id="editPhone">
 </div>
-<div class="faq-item">
-<h4>Can I customize the design?</h4>
-<p>Absolutely! All CSS is in the HTML files. Change colors, fonts, and layout easily. Well-commented code.</p>
+<div class="form-group">
+<label>Service</label>
+<select id="editService">
+<option value="Daily Rental">Daily Rental - $25</option>
+<option value="Weekly Rental">Weekly Rental - $150</option>
+<option value="Airport Transfer">Airport Transfer - $15</option>
+</select>
 </div>
-<div class="faq-item">
-<h4>What businesses can use this?</h4>
-<p>Car rentals, salons, clinics, consultants, tutors, photographers, restaurants — any service-based business!</p>
+<div class="form-group">
+<label>Date</label>
+<input type="date" id="editDate">
 </div>
-<div class="faq-item">
-<h4>Do I get updates?</h4>
-<p>Yes! Lifetime free updates. When we add new features, you get them automatically via Gumroad.</p>
+<div class="form-group">
+<label>Time Slot</label>
+<select id="editTime">
+<option value="08:00">08:00</option><option value="09:00">09:00</option>
+<option value="10:00">10:00</option><option value="11:00">11:00</option>
+<option value="13:00">13:00</option><option value="14:00">14:00</option>
+<option value="15:00">15:00</option><option value="16:00">16:00</option>
+<option value="17:00">17:00</option>
+</select>
 </div>
-<div class="faq-item">
-<h4>What if I need help?</h4>
-<p>Email support included. We'll help you set up and customize the system for your business.</p>
+<div class="form-group">
+<label>Status</label>
+<select id="editStatus">
+<option value="confirmed">Confirmed</option>
+<option value="pending">Pending</option>
+<option value="cancelled">Cancelled</option>
+</select>
+</div>
+<div class="modal-actions">
+<button class="btn-cancel" id="cancelBtn">Cancel</button>
+<button class="btn-save" id="saveBtn">Save Changes</button>
 </div>
 </div>
-</section>
+</div>
 
-<!-- CTA -->
-<section class="cta">
-<div class="container">
-<h2>Ready to Launch Your Booking Site?</h2>
-<p>Join hundreds of business owners who saved time and money with BookingPro</p>
-<a href="https://gumroad.com" class="btn-primary">Get Source Code Now →</a>
-</div>
-</section>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
 
-<!-- Footer -->
-<footer class="footer">
-<div class="container">
-<p>Built with ❤️ | <a href="booking.html">Live Demo</a> | <a href="admin.html">Admin Login</a></p>
-<p style="margin-top:8px">© 2026 BookingPro. All rights reserved.</p>
-</div>
-</footer>
+const firebaseConfig = {
+  apiKey: "AIzaSyDVCyBl-CJmRH7o7XsbYeIgFL0Kie6w-CY",
+  authDomain: "appointment-booking-e9e6f.firebaseapp.com",
+  projectId: "appointment-booking-e9e6f",
+  storageBucket: "appointment-booking-e9e6f.firebasestorage.app",
+  messagingSenderId: "974417346601",
+  appId: "1:974417346601:web:659061142773df49d25c38"
+};
 
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+const loginSection = document.getElementById('loginSection');
+const adminSection = document.getElementById('adminSection');
+const bookingList = document.getElementById('bookingList');
+const loginError = document.getElementById('loginError');
+const loginSuccess = document.getElementById('loginSuccess');
+const editModal = document.getElementById('editModal');
+const searchInput = document.getElementById('searchInput');
+const filterStatus = document.getElementById('filterStatus');
+const filterService = document.getElementById('filterService');
+
+let allBookings = [];
+let currentDocId = null;
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    loginSection.style.display = 'none';
+    adminSection.style.display = 'block';
+    loadBookings();
+  } else {
+    loginSection.style.display = 'block';
+    adminSection.style.display = 'none';
+  }
+});
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPassword').value;
+  loginError.textContent = '';
+  loginSuccess.textContent = '';
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    loginError.textContent = 'Login failed: ' + error.message;
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await signOut(auth);
+});
+
+// FITUR LUPA PASSWORD
+document.getElementById('forgotPasswordLink').addEventListener('click', async (e) => {
+  e.preventDefault();
+  const email = prompt("Masukkan email admin Anda untuk menerima link reset password:");
+  if (email) {
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert("✅ Email reset password berhasil dikirim! Silakan cek inbox email Anda (termasuk folder Spam).");
+    } catch (error) {
+      alert("❌ Gagal mengirim email reset: " + error.message);
+    }
+  }
+});
+
+async function loadBookings() {
+  try {
+    const q = query(collection(db, 'appointments'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    let total = 0, confirmed = 0, pending = 0, cancelled = 0;
+    
+    allBookings = [];
+    snapshot.forEach(docSnap => {
+      const d = docSnap.data();
+      total++;
+      if (d.status === 'confirmed') confirmed++;
+      else if (d.status === 'pending') pending++;
+      else if (d.status === 'cancelled') cancelled++;
+      allBookings.push({ id: docSnap.id, ...d });
+    });
+    
+    updateStats(total, confirmed, pending, cancelled);
+    applyFilters();
+  } catch (error) {
+    bookingList.innerHTML = '<p style="color:red;text-align:center">Error: ' + error.message + '</p>';
+  }
+}
+
+function updateStats(total, confirmed, pending, cancelled) {
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statConfirmed').textContent = confirmed;
+  document.getElementById('statPending').textContent = pending;
+  document.getElementById('statCancelled').textContent = cancelled;
+}
+
+function applyFilters() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const statusFilter = filterStatus.value;
+  const serviceFilter = filterService.value;
+  
+  let filtered = allBookings.filter(b => {
+    const matchName = b.customerName.toLowerCase().includes(searchTerm);
+    const matchStatus = statusFilter === 'all' || b.status === statusFilter;
+    const matchService = serviceFilter === 'all' || b.service === serviceFilter;
+    return matchName && matchStatus && matchService;
+  });
+  
+  renderBookings(filtered);
+}
+
+searchInput.addEventListener('input', applyFilters);
+filterStatus.addEventListener('change', applyFilters);
+filterService.addEventListener('change', applyFilters);
+
+function renderBookings(bookings) {
+  if (bookings.length === 0) {
+    bookingList.innerHTML = '<div class="no-results">🔍 No bookings found.</div>';
+    return;
+  }
+  
+  bookingList.innerHTML = '';
+  bookings.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'booking-card';
+    card.innerHTML = `
+      <div class="name">${d.customerName}</div>
+      <div class="detail">📞 ${d.customerPhone}</div>
+      <div class="detail">🚗 ${d.service}</div>
+      <div class="detail">📅 ${d.date} | ⏰ ${d.timeSlot}</div>
+      <span class="status-badge status-${d.status}">${d.status.toUpperCase()}</span>
+      <div class="card-actions">
+        <button class="btn-edit" data-id="${d.id}">✏️ Edit</button>
+        <button class="btn-delete" data-id="${d.id}">🗑️ Delete</button>
+      </div>`;
+    bookingList.appendChild(card);
+  });
+  attachCardEvents();
+}
+
+function attachCardEvents() {
+  document.querySelectorAll('.btn-edit').forEach(btn => {
+    btn.addEventListener('click', () => openEditModal(btn.dataset.id));
+  });
+  document.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', () => deleteBooking(btn.dataset.id));
+  });
+}
+
+async function openEditModal(docId) {
+  currentDocId = docId;
+  const target = allBookings.find(b => b.id === docId);
+  if (!target) return;
+  document.getElementById('editName').value = target.customerName || '';
+  document.getElementById('editPhone').value = target.customerPhone || '';
+  document.getElementById('editService').value = target.service || 'Daily Rental';
+  document.getElementById('editDate').value = target.date || '';
+  document.getElementById('editTime').value = target.timeSlot || '09:00';
+  document.getElementById('editStatus').value = target.status || 'confirmed';
+  editModal.style.display = 'flex';
+}
+
+document.getElementById('cancelBtn').addEventListener('click', () => {
+  editModal.style.display = 'none';
+  currentDocId = null;
+});
+
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  if (!currentDocId) return;
+  try {
+    await updateDoc(doc(db, 'appointments', currentDocId), {
+      customerName: document.getElementById('editName').value,
+      customerPhone: document.getElementById('editPhone').value,
+      service: document.getElementById('editService').value,
+      date: document.getElementById('editDate').value,
+      timeSlot: document.getElementById('editTime').value,
+      status: document.getElementById('editStatus').value
+    });
+    editModal.style.display = 'none';
+    currentDocId = null;
+    loadBookings();
+  } catch (error) {
+    alert('Failed to update: ' + error.message);
+  }
+});
+
+async function deleteBooking(docId) {
+  if (!confirm('Are you sure you want to delete this booking?')) return;
+  try {
+    await deleteDoc(doc(db, 'appointments', docId));
+    loadBookings();
+  } catch (error) {
+    alert('Failed to delete: ' + error.message);
+  }
+}
+</script>
 </body>
 </html>
