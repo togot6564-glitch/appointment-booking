@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,7 +8,8 @@
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:Arial,sans-serif;background:#f0f2f5;padding:16px}
 .container{max-width:480px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-h2{color:#1a73e8;margin-bottom:20px;text-align:center}
+h2{color:#1a73e8;margin-bottom:8px;text-align:center}
+.shop-subtitle{text-align:center;color:#666;font-size:14px;margin-bottom:20px}
 .form-group{margin-bottom:16px}
 label{display:block;font-weight:600;margin-bottom:6px;color:#333}
 input,select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;font-size:16px}
@@ -20,11 +20,14 @@ input,select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;fon
 .btn-submit{width:100%;padding:14px;background:#1a73e8;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px}
 .btn-submit:disabled{background:#ccc}
 .success-msg{display:none;background:#e6f4ea;color:#1e7e34;padding:16px;border-radius:8px;text-align:center;margin-top:16px}
+.price-tag{text-align:center;background:#e6f4ea;color:#1e7e34;padding:8px;border-radius:8px;margin-bottom:16px;font-weight:600}
 </style>
 </head>
 <body>
 <div class="container">
-<h2>📅 Booking Appointment</h2>
+<h2 id="shopTitle">📅 Booking Appointment</h2>
+<p class="shop-subtitle" id="shopSubtitle">Select your service and time slot</p>
+<div class="price-tag" id="priceTag" style="display:none"></div>
 <div class="form-group">
 <label>Full Name</label>
 <input type="text" id="customerName" placeholder="Enter your name">
@@ -56,7 +59,7 @@ input,select{width:100%;padding:12px;border:2px solid #ddd;border-radius:8px;fon
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
-import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, query, where, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDVCyBl-CJmRH7o7XsbYeIgFL0Kie6w-CY",
@@ -70,12 +73,46 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const allSlots = ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"];
+// Demo data - loaded from Firestore
+let allSlots = ["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00"];
+let demoBookedSlots = [];
+let shopName = "Booking Appointment";
 let selectedSlot = null;
+
 const slotGrid = document.getElementById('slotGrid');
 const submitBtn = document.getElementById('submitBtn');
 const today = new Date().toISOString().split('T')[0];
 document.getElementById('bookingDate').min = today;
+
+// Load demo data from Firestore
+async function loadDemoData() {
+  try {
+    const snap = await getDoc(doc(db, 'demo', 'shop1'));
+    if (snap.exists()) {
+      const d = snap.data();
+      shopName = d.shopname || "Booking Appointment";
+      allSlots = d.slots || allSlots;
+      demoBookedSlots = d.booked || [];
+      
+      // Update UI with demo data
+      document.getElementById('shopTitle').textContent = '📅 ' + shopName;
+      
+      if (d.price) {
+        const priceTag = document.getElementById('priceTag');
+        priceTag.style.display = 'block';
+        priceTag.textContent = '💰 Starting from $' + d.price;
+      }
+      
+      // Render slots with demo booked slots
+      renderSlots(demoBookedSlots);
+    } else {
+      renderSlots();
+    }
+  } catch (error) {
+    console.error('Demo load error:', error);
+    renderSlots();
+  }
+}
 
 function renderSlots(bookedSlots = []) {
   slotGrid.innerHTML = '';
@@ -115,9 +152,12 @@ document.getElementById('serviceSelect').addEventListener('change', () => {
   const service = document.getElementById('serviceSelect').value;
   selectedSlot = null;
   if (date && service) {
-    getBookedSlots(date, service).then(slots => renderSlots(slots));
+    getBookedSlots(date, service).then(slots => {
+      const merged = [...new Set([...demoBookedSlots, ...slots])];
+      renderSlots(merged);
+    });
   } else {
-    renderSlots();
+    renderSlots(demoBookedSlots);
   }
   checkForm();
 });
@@ -128,9 +168,10 @@ document.getElementById('bookingDate').addEventListener('change', async (e) => {
   selectedSlot = null;
   if (date && service) {
     const bookedSlots = await getBookedSlots(date, service);
-    renderSlots(bookedSlots);
+    const merged = [...new Set([...demoBookedSlots, ...bookedSlots])];
+    renderSlots(merged);
   } else {
-    renderSlots();
+    renderSlots(demoBookedSlots);
   }
   checkForm();
 });
@@ -177,7 +218,8 @@ function sendWhatsApp() {
   window.open(`https://wa.me/${phone.replace(/[^0-9]/g,'')}?text=${encodeURIComponent(msg)}`);
 }
 
-renderSlots();
+// Load demo data on page load
+loadDemoData();
 </script>
 </body>
 </html>
